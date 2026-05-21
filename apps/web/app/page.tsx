@@ -1,0 +1,1 @@
+export default function Home(){return <main style={{padding:24,color:'white',background:'#020617',minHeight:'100vh'}}><h1>BoneRush AI</h1><p>Production Shorts automation platform. Go to /dashboard</p></main>}

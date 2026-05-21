@@ -1,0 +1,1 @@
+-- Prisma baseline migration placeholder. Run `npm run db:migrate` to apply exact SQL for your DB.

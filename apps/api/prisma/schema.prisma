@@ -1,0 +1,106 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+
+enum JobStatus { PENDING PROCESSING SUCCESS FAILED RETRYING }
+
+enum UploadPrivacy { private public unlisted }
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  channels     Channel[]
+}
+
+model Channel {
+  id               String   @id @default(cuid())
+  userId           String
+  user             User     @relation(fields:[userId], references:[id])
+  youtubeChannelId String
+  title            String?
+  accessToken      String
+  refreshToken     String
+  tokenExpiresAt   DateTime
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  uploads          Upload[]
+
+  @@unique([userId, youtubeChannelId])
+}
+
+model Trend {
+  id               String    @id @default(cuid())
+  keyword          String
+  niche            String
+  source           String
+  category         String
+  viralScore       Float
+  competitionScore Float
+  metadata         Json?
+  createdAt        DateTime  @default(now())
+  scripts          Script[]
+}
+
+model Script {
+  id          String    @id @default(cuid())
+  trendId     String
+  trend       Trend     @relation(fields:[trendId], references:[id])
+  hook        String
+  body        String
+  cta         String
+  seoTitle    String
+  description String
+  hashtags    String[]
+  language    String
+  createdAt   DateTime  @default(now())
+  render      RenderJob?
+}
+
+model RenderJob {
+  id            String    @id @default(cuid())
+  scriptId       String    @unique
+  script         Script    @relation(fields:[scriptId], references:[id])
+  status         JobStatus @default(PENDING)
+  retries        Int       @default(0)
+  videoPath      String?
+  thumbnailPath  String?
+  subtitlePath   String?
+  error          String?
+  lastAttemptAt  DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  upload         Upload?
+}
+
+model Upload {
+  id            String        @id @default(cuid())
+  channelId     String
+  channel       Channel       @relation(fields:[channelId], references:[id])
+  renderJobId   String        @unique
+  renderJob     RenderJob     @relation(fields:[renderJobId], references:[id])
+  youtubeVideoId String?
+  privacy       UploadPrivacy @default(private)
+  status        JobStatus     @default(PENDING)
+  retries       Int           @default(0)
+  scheduledAt   DateTime?
+  publishedAt   DateTime?
+  error         String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model AnalyticsSnapshot {
+  id            String   @id @default(cuid())
+  uploadId      String
+  views         Int      @default(0)
+  estimatedMinutesWatched Float @default(0)
+  averageViewDuration Float @default(0)
+  likes         Int      @default(0)
+  comments      Int      @default(0)
+  ctr           Float    @default(0)
+  snapshotAt    DateTime @default(now())
+  metadata      Json?
+}

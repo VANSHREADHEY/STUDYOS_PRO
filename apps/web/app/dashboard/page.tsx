@@ -1,0 +1,2 @@
+async function getData(){ const res=await fetch(process.env.API_URL + '/api/analytics/overview',{cache:'no-store'}).catch(()=>null); return res?.ok?res.json():{uploads:0,renders:0}; }
+export default async function Dashboard(){ const data=await getData(); return <main style={{padding:24,color:'white',background:'#020617',minHeight:'100vh'}}><h2>Live Ops</h2><pre>{JSON.stringify(data,null,2)}</pre></main>; }

@@ -1,0 +1,7 @@
+{
+  "name": "@bonerush/worker",
+  "type": "module",
+  "scripts": {"dev":"tsx watch src/index.ts","build":"tsc -p tsconfig.json","test":"echo test","lint":"echo lint"},
+  "dependencies": {"@prisma/client":"^5.20.0","bullmq":"^5.12.12","dotenv":"^16.4.5","googleapis":"^144.0.0","ioredis":"^5.4.1"},
+  "devDependencies": {"@types/node":"^22.8.7","tsx":"^4.19.1","typescript":"^5.6.3"}
+}
