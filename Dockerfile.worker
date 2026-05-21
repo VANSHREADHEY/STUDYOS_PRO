@@ -1,0 +1,7 @@
+FROM node:20-alpine
+RUN apk add --no-cache ffmpeg
+WORKDIR /app
+COPY . .
+RUN npm i
+RUN npm run build -w apps/worker
+CMD ["node","apps/worker/dist/index.js"]
